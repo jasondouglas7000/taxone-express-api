@@ -32,25 +32,41 @@ const getByDataSourceTypeDsTables = async (req: Request, res: Response) => {
 };
 
 const getDataSourceTypeDsTablesDsColumns = async (req: Request, res: Response) => {
+    let page = req.query.page as number;
+    let size = req.query.size as number;
+    let offset = parseInt(page * size);
     let dsPage = new DSColumnPage();
     if (tables.length > 0){
         let table = tables.find(t => t.id == req.params.dsTableId);
         let cleanTable = {'id' : table.id, 'name' : table.name};
+        let count = table.columns.length;
         let columns = [...table.columns];
+        //console.log('columns.length:' + columns.length + "  - offset:" + offset + " - offset + size:" + (parseInt(offset) + parseInt(size)));
+        columns = columns.slice(offset, parseInt(offset) + parseInt(size));
+        //console.log('columns.length:' + columns.length);
         columns.forEach(c => c.dsTable = cleanTable);
         dsPage.content = columns;
+        let pages = parseInt(count / size);
+        if (count % size != 0){
+            pages++;
+        }
+        dsPage.totalPages = pages;
     }else{
-        let dsColumns = await DSColumn.findAll({include: [{ association : 'DSTable', where: {id : req.params.dsTableId}}]});
+        let { count, rows } = await DSColumn.findAndCountAll({include: [{ association : 'DSTable', where: {id : req.params.dsTableId}}], offset: offset, limit: size});
         let dsColumnsNew = [];
-        for (let x=0; x < dsColumns.length; x++){
-            let dsColumn = dsColumns[x];
+        for (let x=0; x < rows.length; x++){
+            let dsColumn = rows[x];
             let dsColumnNew = JSON.parse(JSON.stringify(dsColumn));
             dsColumnNew.dsTable = dsColumn.DSTable;
             dsColumnsNew.push(dsColumnNew);
         }
         dsPage.content = dsColumnsNew;
+        let pages = parseInt(count / size);
+        if (count % size != 0){
+            pages++;
+        }
+        dsPage.totalPages = pages;
     }
-    dsPage.totalPages = 1;
     res.send(dsPage);
 };
 

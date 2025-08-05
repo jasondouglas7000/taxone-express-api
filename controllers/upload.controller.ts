@@ -6,10 +6,17 @@ import { UploadPage } from '../model.ts';
 import { parseXls } from '../util/excel-helper.ts';
 
 const getList = async (req: Request, res: Response) => {
-    let uploads = await Upload.findAll();
+    let page = req.query.page;
+    let size = req.query.size;
+    let offset = page * size;    
+    let { count, rows } = await Upload.findAndCountAll({offset: offset, limit: size});
     var ePage = new UploadPage();
-    ePage.content = uploads;
-    ePage.totalPages = 1;
+    ePage.content = rows;
+    let pages = parseInt(count / size);
+    if (count % size != 0){
+        pages++;
+    }
+    ePage.totalPages = pages;
     res.send(ePage);
 };
 

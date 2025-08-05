@@ -5,10 +5,17 @@ import { sequelize, Schedule, SAFXTable, Criteria, SAFXColumn } from '../model/i
 import { SchedulePage } from '../model.ts';
 
 const getList = async (req: Request, res: Response) => {
-    let schedules = await Schedule.findAll();
+    let page = req.query.page;
+    let size = req.query.size;
+    let offset = page * size;
+    let { count, rows } = await Schedule.findAndCountAll({offset: offset, limit: size});
     let sPage = new SchedulePage();
-    sPage.content = schedules;
-    sPage.totalPages = 1;
+    sPage.content = rows;
+    let pages = parseInt(count / size);
+    if (count % size != 0){
+        pages++;
+    }
+    sPage.totalPages = pages;
     res.send(sPage);
 };
 

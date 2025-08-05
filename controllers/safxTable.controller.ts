@@ -4,8 +4,11 @@ import { sequelize, SAFXTable, SAFXColumn } from '../model/index.model.ts';
 import { SAFXTablePage } from '../model.ts';
 
 const getList = async (req: Request, res: Response) => {
-    console.log("in ");
-    let safxTables = await SAFXTable.findAll({include: [{ association : 'DSTable'}]});
+    let page = req.query.page;
+    let size = req.query.size;
+    let offset = page * size;
+    let { count , rows } = await SAFXTable.findAndCountAll({include: [{ association : 'DSTable'}], offset: offset, limit: size});
+    let safxTables = rows;
     let safxTablesNew = [];
     for (let x=0; x < safxTables.length; x++){
         let safxTable = safxTables[x];
@@ -19,7 +22,11 @@ const getList = async (req: Request, res: Response) => {
     }
     var sPage = new SAFXTablePage();
     sPage.content = safxTablesNew;
-    sPage.totalPages = 1;
+    let pages = parseInt(count / size);
+    if (count % size != 0){
+        pages++;
+    }
+    sPage.totalPages = pages;
     res.send(sPage);
 };
 

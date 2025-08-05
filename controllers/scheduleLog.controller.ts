@@ -15,24 +15,28 @@ const getStatistics = async (req: Request, res: Response) => {
 };
 
 const getList = async (req: Request, res: Response) => {
+    let page = req.query.page;
+    let size = req.query.size;
+    let offset = page * size;
     let schedulesReturns = [];
-    let schedules = await ScheduleLog.findAll({where: {status: req.query.status}});
-    console.log(schedules);
+    let { count, rows } = await ScheduleLog.findAndCountAll({where: {status: req.query.status}, offset: offset, limit: size});
+    console.log(rows);
     let schedulesNew = [];
     
-    for (let x=0; x < schedules.length; x++){
-        let schedule = schedules[x];
+    for (let x=0; x < rows.length; x++){
+        let schedule = rows[x];
         let scheduleNew = JSON.parse(JSON.stringify(schedule));
         let s = await schedule.getSchedule();
-        console.log("s");
-        console.log(s);
         scheduleNew.scheduleName = s.name; 
         schedulesNew.push(scheduleNew);
-        console.log(scheduleNew);
     }
     var sPage = new Page();
     sPage.content = schedulesNew;
-    sPage.totalPages = 1;
+    let pages = parseInt(count / size);
+    if (count % size != 0){
+        pages++;
+    }
+    sPage.totalPages = pages;
     res.send(sPage);
 };
 

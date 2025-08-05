@@ -16,11 +16,17 @@ const getById = async (req: Request, res: Response) => {
 };
 
 const getByIdDsColumns = async (req: Request, res: Response) => {
-    console.log("in ");
-    let dsColumns = await DSColumn.findAll({include: [{ association : 'DSTable', where: {id : req.params.id}}]});
+    let page = req.query.page;
+    let size = req.query.size;
+    let offset = page * size;
+    let { count, rows } = await DSColumn.findAndCountAll({include: [{ association : 'DSTable', where: {id : req.params.id}}], offset: offset, limit: size});
     let dsPage = new DSColumnPage();
-    dsPage.content = dsColumns;
-    dsPage.totalPages = 1;
+    dsPage.content = rows;
+    let pages = parseInt(count / size);
+    if (count % size != 0){
+        pages++;
+    }
+    dsPage.totalPages = pages;
     res.send(dsPage);
 };
 
