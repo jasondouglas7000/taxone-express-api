@@ -41,9 +41,7 @@ const getDataSourceTypeDsTablesDsColumns = async (req: Request, res: Response) =
         let cleanTable = {'id' : table.id, 'name' : table.name};
         let count = table.columns.length;
         let columns = [...table.columns];
-        //console.log('columns.length:' + columns.length + "  - offset:" + offset + " - offset + size:" + (parseInt(offset) + parseInt(size)));
         columns = columns.slice(offset, parseInt(offset) + parseInt(size));
-        //console.log('columns.length:' + columns.length);
         columns.forEach(c => c.dsTable = cleanTable);
         dsPage.content = columns;
         let pages = parseInt(count / size);

@@ -13,6 +13,7 @@ import { Criteria } from './criteria.model.ts';
 import { ScheduleLog } from './schedulelog.model.ts';
 import { ScheduleLogIntergrationError } from './schedulelogintergrationerror.model.ts';
 import { Upload } from './upload.model.ts';
+import { Usuario } from './usuario.model.ts';
 
 
 SAFXTable.hasMany(SAFXColumn);
@@ -184,6 +185,6 @@ if (sList.length == 0){
 }
 //End Populate
 
-export { sequelize, Email, SAFXTable, SAFXColumn, DSTable, DSColumn, SourceConfig, Schedule, Criteria, Upload, ScheduleLog, ScheduleLogIntergrationError };
+export { sequelize, Email, SAFXTable, SAFXColumn, DSTable, DSColumn, SourceConfig, Schedule, Criteria, Upload, ScheduleLog, ScheduleLogIntergrationError, Usuario };
 
 
